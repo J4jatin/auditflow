@@ -1,0 +1,99 @@
+<div class="app">
+  <header class="header">
+    <h1>AuditFlow</h1>
+    <span class="subtitle">Internal Process Intelligence Dashboard</span>
+  </header>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-number">{{ stats.total }}</div>
+      <div class="stat-label">Total Audits</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-number">{{ stats.open }}</div>
+      <div class="stat-label">Open</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-number">{{ stats.in_progress }}</div>
+      <div class="stat-label">In Progress</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-number">{{ stats.completed }}</div>
+      <div class="stat-label">Completed</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-number">{{ stats.high_risk }}</div>
+      <div class="stat-label">High Risk</div>
+    </div>
+  </div>
+
+  <div class="chart-section">
+    <h2>Audits by Department</h2>
+    <div class="chart-bars">
+      @for (audit of audits; track audit.id) {
+      <div class="chart-item">
+        <div class="bar-label">{{ audit.department }}</div>
+        <div class="bar-track">
+          <div class="bar-fill risk-{{ getRiskClass(audit.risk_level) }}" style="width: 100%"></div>
+        </div>
+        <div class="bar-title">{{ audit.title }}</div>
+      </div>
+      }
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <h2>Audit Records</h2>
+    <button class="btn-add" (click)="showForm = !showForm">+ New Audit</button>
+  </div>
+
+  @if (showForm) {
+  <div class="form-card">
+    <input [(ngModel)]="newAudit.title" placeholder="Audit Title" />
+    <input [(ngModel)]="newAudit.department" placeholder="Department" />
+    <select [(ngModel)]="newAudit.status">
+      <option>Open</option>
+      <option>In Progress</option>
+      <option>Completed</option>
+    </select>
+    <select [(ngModel)]="newAudit.risk_level">
+      <option>Low</option>
+      <option>Medium</option>
+      <option>High</option>
+      <option>Critical</option>
+    </select>
+    <input [(ngModel)]="newAudit.due_date" type="date" />
+    <input [(ngModel)]="newAudit.assigned_to" placeholder="Assigned To" />
+    <button class="btn-save" (click)="addAudit()">Save</button>
+  </div>
+  }
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Risk Level</th>
+          <th>Due Date</th>
+          <th>Assigned To</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (audit of audits; track audit.id) {
+        <tr>
+          <td>{{ audit.title }}</td>
+          <td>{{ audit.department }}</td>
+          <td><span class="badge status-{{ getStatusClass(audit.status) }}">{{ audit.status }}</span></td>
+          <td><span class="badge risk-{{ getRiskClass(audit.risk_level) }}">{{ audit.risk_level }}</span></td>
+          <td>{{ audit.due_date }}</td>
+          <td>{{ audit.assigned_to }}</td>
+          <td><button class="btn-delete" (click)="deleteAudit(audit.id!)">Delete</button></td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
