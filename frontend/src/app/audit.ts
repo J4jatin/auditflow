@@ -20,8 +20,8 @@ export interface Stats {
 
 @Injectable({ providedIn: 'root' })
 export class AuditService {
-  private api = 'http://localhost:8000';
-
+  private api = 'https://auditflow-backend-nbx3.onrender.com';
+  
   async getAudits(): Promise<Audit[]> {
     const res = await fetch(`${this.api}/audits`);
     return res.json();
